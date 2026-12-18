@@ -583,36 +583,80 @@ async function getDiffusersModules() {
 }
 
 async function createPipeline(modules, modelId, progress_callback) {
-  const commonOptions = {
-    device: 'webgpu',
-    dtype: 'q8',
-  };
+  try {
+    // Try with device option first (most models support this)
+    if (typeof modules.DiffusionPipeline?.from_pretrained === 'function') {
+      return await modules.DiffusionPipeline.from_pretrained(modelId, {
+        device: 'webgpu',
+      });
+    }
 
-  if (progress_callback && typeof progress_callback === 'function') {
-    commonOptions.progress_callback = progress_callback;
+    if (typeof modules.pipeline === 'function') {
+      return await modules.pipeline('text-to-image', modelId, {
+        device: 'webgpu',
+      });
+    }
+
+    throw new Error('No compatible text-to-image pipeline constructor found.');
+  } catch (error) {
+    console.error('Pipeline creation error:', error);
+    // If webgpu fails, try without device specification
+    if (error.message?.includes('webgpu') || error.message?.includes('gpu')) {
+      console.warn('WebGPU initialization failed, retrying without device specification...');
+      
+      if (typeof modules.DiffusionPipeline?.from_pretrained === 'function') {
+        return await modules.DiffusionPipeline.from_pretrained(modelId);
+      }
+
+      if (typeof modules.pipeline === 'function') {
+        return await modules.pipeline('text-to-image', modelId);
+      }
+    }
+    throw error;
   }
-
-  if (typeof modules.DiffusionPipeline?.from_pretrained === 'function') {
-    return modules.DiffusionPipeline.from_pretrained(modelId, commonOptions);
-  }
-
-  if (typeof modules.pipeline === 'function') {
-    return modules.pipeline('text-to-image', modelId, commonOptions);
-  }
-
-  throw new Error('No compatible text-to-image pipeline constructor found.');
 }
 
 async function runTextToImage(pipeline, prompt, options) {
-  if (typeof pipeline === 'function') {
-    return pipeline(prompt || 'A highly detailed cinematic concept art render', options);
+  // Sanitize options - only pass essential parameters
+  const sanitizedOptions = {
+    num_inference_steps: options?.num_inference_steps || 4,
+  };
+
+  // Conditionally add optional parameters if they're valid
+  if (options?.width) sanitizedOptions.height = options.height;
+  if (options?.height) sanitizedOptions.width = options.width;
+  if (options?.seed !== undefined) sanitizedOptions.seed = options.seed;
+
+  try {
+    if (typeof pipeline === 'function') {
+      return await pipeline(prompt || 'A highly detailed cinematic concept art render', sanitizedOptions);
+    }
+    if (typeof pipeline.generate === 'function') {
+      return await pipeline.generate(prompt || 'A highly detailed cinematic concept art render', sanitizedOptions);
+    }
+    if (typeof pipeline.run === 'function') {
+      return await pipeline.run(prompt || 'A highly detailed cinematic concept art render', sanitizedOptions);
+    }
+  } catch (error) {
+    console.error('Pipeline execution error:', error);
+    // Retry with minimal options
+    if (error.message?.includes('weak map') || error.message?.includes('WeakMap')) {
+      console.warn('Retrying with minimal options...');
+      const minimalOptions = { num_inference_steps: options?.num_inference_steps || 4 };
+      
+      if (typeof pipeline === 'function') {
+        return await pipeline(prompt || 'A highly detailed cinematic concept art render', minimalOptions);
+      }
+      if (typeof pipeline.generate === 'function') {
+        return await pipeline.generate(prompt || 'A highly detailed cinematic concept art render', minimalOptions);
+      }
+      if (typeof pipeline.run === 'function') {
+        return await pipeline.run(prompt || 'A highly detailed cinematic concept art render', minimalOptions);
+      }
+    }
+    throw error;
   }
-  if (typeof pipeline.generate === 'function') {
-    return pipeline.generate(prompt || 'A highly detailed cinematic concept art render', options);
-  }
-  if (typeof pipeline.run === 'function') {
-    return pipeline.run(prompt || 'A highly detailed cinematic concept art render', options);
-  }
+
   throw new Error('Unsupported pipeline execution API.');
 }
 
