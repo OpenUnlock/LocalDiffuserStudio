@@ -1,110 +1,966 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Local Diffusers Studio</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <div id="fileProtocolBanner" class="notice-banner hidden" role="status" aria-live="polite">
-      Open this app through <code>http://localhost</code> (for example: <code>npx serve</code> or
-      <code>python -m http.server</code>) or the GitHub Pages URL. Direct <code>file://</code> loading limits WebGPU
-      module imports and persistent caching.
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Diffusers Studio</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "@huggingface/diffusers": "https://esm.sh/@huggingface/diffusers@preview"
+      }
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#265247',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3F6A5E',
+        'light-on-primary-container': '#BAE8D9',
+        'light-secondary': '#51625C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D4E7DF',
+        'light-on-secondary-container': '#3A4A45',
+        'light-tertiary': '#6B3F37',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#86564D',
+        'light-on-tertiary-container': '#FFD5CE',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F7',
+        'light-on-background': '#1A1C1B',
+        'light-surface': '#F9F9F7',
+        'light-surface-dim': '#D9DAD8',
+        'light-surface-bright': '#F9F9F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F1',
+        'light-surface-container': '#EDEEEC',
+        'light-surface-container-high': '#E8E8E6',
+        'light-surface-container-highest': '#E2E3E0',
+        'light-on-surface': '#1A1C1B',
+        'light-surface-variant': '#DCE4E0',
+        'light-on-surface-variant': '#404845',
+        'light-outline': '#717975',
+        'light-outline-variant': '#C0C8C4',
+        'dark-primary': '#A2D0C1',
+        'dark-on-primary': '#07372D',
+        'dark-primary-container': '#3F6A5E',
+        'dark-on-primary-container': '#BAE8D9',
+        'dark-secondary': '#B8CBC3',
+        'dark-on-secondary': '#24342F',
+        'dark-secondary-container': '#3C4C47',
+        'dark-on-secondary-container': '#D4E7DF',
+        'dark-tertiary': '#F5B8AC',
+        'dark-on-tertiary': '#4C261E',
+        'dark-tertiary-container': '#86564D',
+        'dark-on-tertiary-container': '#FFD5CE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111413',
+        'dark-on-background': '#E2E3E0',
+        'dark-surface': '#111413',
+        'dark-surface-dim': '#111413',
+        'dark-surface-bright': '#373A38',
+        'dark-surface-container-lowest': '#0C0F0E',
+        'dark-surface-container-low': '#1A1C1B',
+        'dark-surface-container': '#1E201F',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333534',
+        'dark-on-surface': '#E2E3E0',
+        'dark-surface-variant': '#404845',
+        'dark-on-surface-variant': '#C0C8C4',
+        'dark-outline': '#8A938F',
+        'dark-outline-variant': '#404845',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'theme-shift': '250ms',
+        'surface-enter': '220ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'theme-shift': 'ease-in-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body transition-colors duration-theme-shift ease-theme-shift antialiased">
+  <div class="min-h-screen flex flex-col max-w-[1440px] mx-auto px-gutter-lg lg:px-page-margin py-gutter-md gap-gutter-md">
+
+    <!-- Optional file:// or WebGPU Notice Banner -->
+    <div id="env-banner" hidden class="px-gutter-md py-gutter-sm rounded-md border border-light-tertiary/40 dark:border-dark-tertiary/40 bg-light-tertiary-container/20 dark:bg-dark-tertiary-container/20 text-light-on-surface dark:text-dark-on-surface font-body text-body-sm flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-body-lg text-light-tertiary dark:text-dark-tertiary" aria-hidden="true">info</span>
+      <span id="env-banner-text"></span>
     </div>
 
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-badge">✨</div>
-        <div>
-          <h1>Local Diffusers Studio</h1>
-          <p>POWERED BY DIFFUSERS.JS &amp; WEBGPU</p>
+    <!-- Top Studio Header -->
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-9 h-9 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_awesome</span>
+        </div>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Local Diffusers Studio</h1>
+          <p class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Powered by Diffusers.js &amp; WebGPU</p>
         </div>
       </div>
-      <div id="statusPill" class="status-pill status-not-cached">Not Cached</div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <div id="cache-status-pill" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-none bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span id="cache-status-dot" class="w-2 h-2 rounded-full bg-light-outline dark:bg-dark-outline"></span>
+          <span id="cache-status-text" class="font-label text-label-md">Not Cached</span>
+        </div>
+
+        <button id="theme-toggle-btn" type="button" aria-label="Toggle light or dark mode" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change cursor-pointer">
+          <span id="theme-toggle-icon" class="material-symbols-outlined text-body-lg text-light-primary dark:text-dark-primary" aria-hidden="true">dark_mode</span>
+          <span id="theme-toggle-label" class="font-label text-label-md">Dark Mode</span>
+        </button>
+      </div>
     </header>
 
-    <main class="layout">
-      <section class="panel controls-panel">
-        <div class="section-title">MODEL</div>
-        <div class="row model-row">
-          <select id="modelSelect" aria-label="Model selector"></select>
-          <button id="clearCacheButton" class="icon-button" type="button" title="Clear selected model cache">
-            🗑️
+    <!-- Main Split Workspace -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-gutter-lg items-stretch">
+
+      <!-- Left Control Rail -->
+      <aside class="flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-theme-shift ease-theme-shift">
+        <div class="flex flex-col gap-gutter-md">
+
+          <!-- MODEL SETUP CARD -->
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <label for="model-select" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Model</label>
+              <span id="free-quota-label" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">Free: checking…</span>
+            </div>
+
+            <div class="p-gutter-md rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <select id="model-select" aria-label="Select diffusion model" class="flex-1 min-w-0 px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+                  <option value="carlofkl/DreamLite-mobile">DreamLite (Fast / Default) • 3.6 GB</option>
+                  <option value="prism-ml/bonsai-image-ternary-4B-mlx-2bit">Bonsai Image (Ultra-Light) • 3.9 GB</option>
+                  <option value="unsloth/Qwen-Image-2.1-Turbo-GGUF">Qwen-Image 2.1 Turbo (GGUF) • 9.3 GB</option>
+                  <option value="unsloth/flux-3-image-klein-GGUF">FLUX.3 Klein (GGUF) • 13.1 GB</option>
+                </select>
+
+                <button id="clear-cache-btn" type="button" disabled aria-label="Clear cached model" title="Unload & clear cached model" class="inline-flex items-center justify-center p-gutter-sm rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-40 cursor-not-allowed transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">delete_outline</span>
+                </button>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs px-gutter-xs">
+                <span id="model-specs" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">Size: 3.6 GB • Est. VRAM: ~5–6 GB</span>
+                <span id="quota-warning" hidden class="font-body text-body-sm text-light-tertiary dark:text-dark-tertiary"></span>
+              </div>
+
+              <!-- Download / Load Model Button -->
+              <button id="download-model-btn" type="button" class="relative overflow-hidden w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-none bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus:visible:ring-dark-primary transition-opacity duration-state-change ease-state-change cursor-pointer">
+                <span id="download-progress-fill" class="absolute inset-y-0 left-0 w-0 bg-light-primary/20 dark:bg-dark-primary/20 transition-all duration-state-change"></span>
+                <span id="download-model-icon" class="material-symbols-outlined text-body-lg relative z-10" aria-hidden="true">download</span>
+                <span id="download-model-label" class="font-label text-label-md relative z-10">Download Model (3.6 GB)</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- PROMPT SECTION -->
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="prompt-input" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Prompt</label>
+              <button id="inspire-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span class="material-symbols-outlined text-body-md text-light-primary dark:text-dark-primary" aria-hidden="true">auto_awesome</span>
+                <span class="font-label text-label-md">Inspire Me</span>
+              </button>
+            </div>
+
+            <textarea id="prompt-input" rows="3" class="w-full p-gutter-md rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">A cinematic portrait of an astronaut botanist in a neon greenhouse, 85mm lens, volumetric light, ultra-detailed</textarea>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Pro Tip: Add cinematic lighting, camera lens mm, and art medium for sharper compositions.</p>
+          </section>
+
+          <!-- ASPECT RATIO SECTION -->
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Aspect Ratio</span>
+              <span id="aspect-active-label" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">1:1 • Square</span>
+            </div>
+
+            <div id="aspect-grid" class="grid grid-cols-7 gap-gutter-xs" role="radiogroup" aria-label="Aspect Ratio">
+              <button type="button" role="radio" aria-checked="true" data-ratio="1:1" data-name="Square" data-w="1024" data-h="1024" class="aspect-btn flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-none border border-light-primary dark:border-dark-primary bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container cursor-pointer transition-colors duration-state-change">
+                <span class="w-3.5 h-3.5 border border-current" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm tabular-nums">1:1</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" data-ratio="16:9" data-name="Cinema" data-w="1024" data-h="576" class="aspect-btn flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container cursor-pointer transition-colors duration-state-change">
+                <span class="w-4 h-2.5 border border-current" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm tabular-nums">16:9</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" data-ratio="9:16" data-name="Story" data-w="576" data-h="1024" class="aspect-btn flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container cursor-pointer transition-colors duration-state-change">
+                <span class="w-2.5 h-4 border border-current" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm tabular-nums">9:16</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" data-ratio="4:3" data-name="Standard" data-w="1024" data-h="768" class="aspect-btn flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container cursor-pointer transition-colors duration-state-change">
+                <span class="w-4 h-3 border border-current" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm tabular-nums">4:3</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" data-ratio="3:4" data-name="Portrait" data-w="768" data-h="1024" class="aspect-btn flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container cursor-pointer transition-colors duration-state-change">
+                <span class="w-3 h-4 border border-current" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm tabular-nums">3:4</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" data-ratio="3:2" data-name="Photo" data-w="1024" data-h="688" class="aspect-btn flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container cursor-pointer transition-colors duration-state-change">
+                <span class="w-4 h-2.5 border border-current" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm tabular-nums">3:2</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" data-ratio="2:3" data-name="Poster" data-w="688" data-h="1024" class="aspect-btn flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container cursor-pointer transition-colors duration-state-change">
+                <span class="w-2.5 h-4 border border-current" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm tabular-nums">2:3</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- SEED & STEPS -->
+          <section class="grid grid-cols-2 gap-gutter-md items-end">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="seed-input" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Seed</label>
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Fixed</span>
+              </div>
+              <div class="relative flex items-center">
+                <input id="seed-input" type="number" min="0" max="2147483647" value="1337" class="w-full pl-gutter-md pr-section py-gutter-sm rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+                <button id="random-seed-btn" type="button" aria-label="Randomize seed" title="Randomize seed" class="absolute right-gutter-xs p-gutter-xs rounded-none text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary cursor-pointer">
+                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">casino</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="steps-slider" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Steps</label>
+                <span id="steps-value" class="font-mono text-mono-sm tabular-nums text-light-on-surface dark:text-dark-on-surface">4</span>
+              </div>
+              <div class="h-10 px-gutter-md rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center">
+                <input id="steps-slider" type="range" min="1" max="50" value="4" step="1" class="w-full accent-light-primary dark:accent-dark-primary cursor-pointer">
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Primary Generate Button (only enabled when model is in memory) -->
+        <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <button id="generate-btn" type="button" disabled class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-none bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary opacity-40 cursor-not-allowed transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_fix_high</span>
+            <span id="generate-label" class="font-label text-label-lg">Generate Image</span>
           </button>
         </div>
+      </aside>
 
-        <div id="storageStrip" class="storage-strip"></div>
+      <!-- Right Preview & History Stage -->
+      <section class="flex flex-col gap-gutter-md min-h-0">
 
-        <button id="primaryActionButton" class="primary-button" type="button">Download Model</button>
+        <!-- Hero Output Preview -->
+        <article class="flex-1 flex flex-col p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-theme-shift">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md">
+            <h2 class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Output Preview</h2>
+            <div class="flex items-center gap-gutter-sm">
+              <span id="preview-meta" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mr-gutter-sm">1:1 • 4 steps</span>
 
-        <label class="section-label" for="promptInput">Image Prompt</label>
-        <textarea
-          id="promptInput"
-          rows="5"
-          placeholder="Describe your scene in detail, including lighting, lens style, and mood."
-        ></textarea>
-        <button id="inspireButton" class="secondary-button" type="button">Inspire Me</button>
+              <!-- Download 1x PNG -->
+              <button id="download-1x-btn" type="button" disabled aria-label="Download image" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-50 cursor-not-allowed transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+                <span class="font-label text-label-md">Download</span>
+              </button>
 
-        <div class="section-title">ASPECT RATIO</div>
-        <div id="ratioGrid" class="ratio-grid" role="radiogroup" aria-label="Aspect ratio"></div>
+              <!-- Download 4x (triggers upscaler download warning/prompt if not cached) -->
+              <button id="download-4x-btn" type="button" disabled aria-label="Download 4x upscaled image" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-50 cursor-not-allowed transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">high_quality</span>
+                <span id="download-4x-label" class="font-label text-label-md">Download 4x</span>
+              </button>
+            </div>
+          </header>
 
-        <div class="params-row">
-          <label>
-            Seed
-            <input id="seedInput" type="number" min="0" max="2147483647" value="1337" />
-          </label>
-          <label class="checkbox-label">
-            <input id="randomSeedCheckbox" type="checkbox" checked />
-            Random Seed
-          </label>
-        </div>
+          <!-- Canvas Area -->
+          <div id="preview-canvas" class="relative flex-1 rounded-md border border-dashed border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container flex flex-col items-center justify-center p-gutter-xl text-center gap-gutter-md overflow-hidden">
+            <div id="preview-empty-state" class="flex flex-col items-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">brush</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs max-w-md">
+                <h3 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Your Canvas Awaits</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Download a model, enter a prompt, and generate your image locally on your GPU.
+                </p>
+              </div>
+            </div>
 
-        <div class="params-row steps-row">
-          <label for="stepsRange">Steps</label>
-          <input id="stepsRange" type="range" min="1" max="30" step="1" value="4" />
-          <input id="stepsInput" type="number" min="1" max="30" step="1" value="4" />
-        </div>
+            <img id="preview-image" hidden alt="Generated output preview" class="max-h-[640px] max-w-full rounded-sm object-contain border border-light-outline-variant dark:border-dark-outline-variant">
 
-        <button id="generateImageButton" class="primary-button" type="button">Generate Image</button>
-
-        <p class="pro-tip">Pro Tip: Add cinematic lighting, camera lens mm, and art medium for sharper compositions.</p>
-      </section>
-
-      <section class="panel preview-panel">
-        <div class="section-title">OUTPUT PREVIEW</div>
-        <div id="previewState" class="preview-empty">
-          <div class="empty-icon">🪄</div>
-          <h2>Your Canvas Awaits</h2>
-          <p>Choose a model, enter a prompt, and generate your image locally on your GPU.</p>
-        </div>
-
-        <div id="generatingState" class="hidden generating-state" aria-live="polite">
-          <div id="generationText">Preparing model…</div>
-          <div class="progress-track">
-            <div id="generationProgressBar" class="progress-fill" style="width: 0%"></div>
+            <p id="status-log" hidden class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
           </div>
-        </div>
+        </article>
 
-        <div id="resultState" class="hidden result-state">
-          <img id="resultImage" alt="Generated result" />
-          <div class="result-actions">
-            <button id="downloadButton" type="button" class="secondary-button">Download PNG</button>
-            <button id="copySeedButton" type="button" class="secondary-button">Copy Seed</button>
-            <button id="upscale2Button" type="button" class="secondary-button">Upscale 2×</button>
-            <button id="upscale4Button" type="button" class="secondary-button">Upscale 4×</button>
+        <!-- Docked Session History Strip -->
+        <section class="px-gutter-lg py-gutter-md rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md overflow-x-auto">
+            <h2 class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Session History</h2>
+            <div id="history-strip" class="flex items-center gap-gutter-sm">
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No images generated in this session yet.</span>
+            </div>
           </div>
-        </div>
+          <span id="history-count" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">0 items</span>
+        </section>
 
-        <div class="history-wrap">
-          <div class="history-title">SESSION HISTORY</div>
-          <div id="historyStrip" class="history-strip"></div>
-        </div>
       </section>
     </main>
+  </div>
 
-    <div id="webgpuNotice" class="webgpu-notice hidden" role="alert"></div>
+  <!-- Upscaler Confirmation Modal (triggered by Download 4x if upscaler is not downloaded) -->
+  <div id="upscale-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-gutter-lg">
+    <div class="w-full max-w-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-lg text-light-tertiary dark:text-dark-tertiary" aria-hidden="true">warning</span>
+        <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Enable 4x Upscaling?</h3>
+      </div>
+      <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        4x upscaling runs locally via <strong>Kandinsky ImageSR 2.0 (GGUF)</strong> (<strong>4.4 GB</strong> download, ~6–7 GB VRAM/RAM) and downloads weights from Hugging Face Hub. Or use the lightweight Canvas 4x fallback with zero extra download.
+      </p>
+      <div class="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-sm">
+        <button id="upscale-cancel-btn" type="button" class="px-gutter-md py-gutter-sm rounded-none border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md cursor-pointer">Cancel</button>
+        <button id="upscale-canvas-btn" type="button" class="px-gutter-md py-gutter-sm rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-md cursor-pointer">Fast Canvas 4x (0 MB)</button>
+        <button id="upscale-confirm-btn" type="button" class="px-gutter-md py-gutter-sm rounded-none bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md cursor-pointer">Download Model (4.4 GB)</button>
+      </div>
+    </div>
+  </div>
 
-    <script type="module" src="./app.js"></script>
-  </body>
+  <script type="module">
+    const DIFFUSERS_SOURCES = [
+      '@huggingface/diffusers'
+    ];
+
+    const MODELS = {
+      'carlofkl/DreamLite-mobile': {
+        label: 'DreamLite (Fast / Default)',
+        sizeGB: 3.6,
+        vram: '~5–6 GB',
+        defaultSteps: 4
+      },
+      'prism-ml/bonsai-image-ternary-4B-mlx-2bit': {
+        label: 'Bonsai Image (Ultra-Light)',
+        sizeGB: 3.9,
+        vram: '~5–6 GB',
+        defaultSteps: 4
+      },
+      'unsloth/Qwen-Image-2.1-Turbo-GGUF': {
+        label: 'Qwen-Image 2.1 Turbo (GGUF)',
+        sizeGB: 9.3,
+        vram: '~12–14 GB',
+        defaultSteps: 8
+      },
+      'unsloth/flux-3-image-klein-GGUF': {
+        label: 'FLUX.3 Klein (GGUF)',
+        sizeGB: 13.1,
+        vram: '~16–18 GB',
+        defaultSteps: 4
+      }
+    };
+
+    const UPSCALER_ID = 'kandinskylab/Kandinsky-ImageSR-2.0-GGUF';
+    const MANIFEST_KEY = 'lds-cached-models';
+
+    const htmlEl = document.documentElement;
+    const envBanner = document.getElementById('env-banner');
+    const envBannerText = document.getElementById('env-banner-text');
+    const modelSelect = document.getElementById('model-select');
+    const freeQuotaLabel = document.getElementById('free-quota-label');
+    const modelSpecs = document.getElementById('model-specs');
+    const quotaWarning = document.getElementById('quota-warning');
+    const clearCacheBtn = document.getElementById('clear-cache-btn');
+    const downloadBtn = document.getElementById('download-model-btn');
+    const downloadProgressFill = document.getElementById('download-progress-fill');
+    const downloadIcon = document.getElementById('download-model-icon');
+    const downloadLabel = document.getElementById('download-model-label');
+    const cacheStatusText = document.getElementById('cache-status-text');
+    const cacheStatusDot = document.getElementById('cache-status-dot');
+    const generateBtn = document.getElementById('generate-btn');
+    const generateLabel = document.getElementById('generate-label');
+    const promptInput = document.getElementById('prompt-input');
+    const seedInput = document.getElementById('seed-input');
+    const stepsSlider = document.getElementById('steps-slider');
+    const stepsValue = document.getElementById('steps-value');
+    const previewMeta = document.getElementById('preview-meta');
+    const previewEmpty = document.getElementById('preview-empty-state');
+    const previewImage = document.getElementById('preview-image');
+    const statusLog = document.getElementById('status-log');
+    const download1xBtn = document.getElementById('download-1x-btn');
+    const download4xBtn = document.getElementById('download-4x-btn');
+    const download4xLabel = document.getElementById('download-4x-label');
+    const historyStrip = document.getElementById('history-strip');
+    const historyCount = document.getElementById('history-count');
+    const upscaleModal = document.getElementById('upscale-modal');
+    const upscaleCancelBtn = document.getElementById('upscale-cancel-btn');
+    const upscaleCanvasBtn = document.getElementById('upscale-canvas-btn');
+    const upscaleConfirmBtn = document.getElementById('upscale-confirm-btn');
+
+    let activeModelId = null;
+    let activePipeline = null;
+    let activeUpscaler = null;
+    let diffusersModule = null;
+    let isDownloading = false;
+    let isGenerating = false;
+    let freeQuotaGB = null;
+    let currentImageUrl = null;
+    let sessionHistory = [];
+    let activeRatio = '1:1';
+    let activeW = 1024;
+    let activeH = 1024;
+
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    const themeIcon = document.getElementById('theme-toggle-icon');
+    const themeLabel = document.getElementById('theme-toggle-label');
+    function applyTheme(isDark) {
+      htmlEl.classList.toggle('dark', isDark);
+      themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      themeLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      try { localStorage.setItem('lds-theme', isDark ? 'dark' : 'light'); } catch {}
+    }
+    try { if (localStorage.getItem('lds-theme') === 'dark') applyTheme(true); } catch {}
+    themeBtn.addEventListener('click', () => applyTheme(!htmlEl.classList.contains('dark')));
+
+    function getCachedSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(MANIFEST_KEY) || '[]')); }
+      catch { return new Set(); }
+    }
+    function markCached(modelId, present) {
+      const set = getCachedSet();
+      if (present) set.add(modelId); else set.delete(modelId);
+      try { localStorage.setItem(MANIFEST_KEY, JSON.stringify([...set])); } catch {}
+    }
+
+    function checkEnvironment() {
+      if (window.location.protocol === 'file:') {
+        envBanner.hidden = false;
+        envBannerText.textContent = 'Running from file:// — import maps, IndexedDB caching, and WebGPU require http://localhost or HTTPS.';
+      } else if (!navigator.gpu) {
+        envBanner.hidden = false;
+        envBannerText.textContent = 'WebGPU is not available in this browser. Use a recent desktop Chrome or Edge build with hardware acceleration enabled.';
+      }
+    }
+
+    async function refreshQuota() {
+      try {
+        if (navigator.storage?.estimate) {
+          const { usage = 0, quota = 0 } = await navigator.storage.estimate();
+          freeQuotaGB = Math.max(0, (quota - usage) / (1024 ** 3));
+          freeQuotaLabel.textContent = `Free: ${freeQuotaGB.toFixed(1)} GB`;
+        } else {
+          freeQuotaLabel.textContent = 'Free: Unknown';
+        }
+      } catch {
+        freeQuotaLabel.textContent = 'Free: Unknown';
+      }
+      syncUI();
+    }
+
+    function getModelState(modelId) {
+      if (isDownloading) return 'downloading';
+      if (activeModelId === modelId && activePipeline) return 'ready';
+      if (getCachedSet().has(modelId)) return 'cached_unloaded';
+      return 'not_downloaded';
+    }
+
+    function setButtonEnabled(btn, enabled) {
+      btn.disabled = !enabled;
+      btn.classList.toggle('opacity-40', !enabled);
+      btn.classList.toggle('opacity-50', false);
+      btn.classList.toggle('cursor-not-allowed', !enabled);
+      btn.classList.toggle('cursor-pointer', enabled);
+    }
+
+    function syncUI() {
+      const modelId = modelSelect.value;
+      const meta = MODELS[modelId];
+      const state = getModelState(modelId);
+
+      modelSpecs.textContent = `Size: ${meta.sizeGB} GB • Est. VRAM: ${meta.vram}`;
+
+      if (freeQuotaGB !== null && freeQuotaGB < meta.sizeGB && state === 'not_downloaded') {
+        quotaWarning.hidden = false;
+        quotaWarning.textContent = `Warning: Browser free quota (${freeQuotaGB.toFixed(1)} GB) may be too low for this ${meta.sizeGB} GB model.`;
+      } else {
+        quotaWarning.hidden = true;
+      }
+
+      if (state === 'downloading') {
+        cacheStatusText.textContent = 'Downloading…';
+        cacheStatusDot.className = 'w-2 h-2 rounded-full bg-light-tertiary dark:bg-dark-tertiary';
+        setButtonEnabled(downloadBtn, false);
+        setButtonEnabled(clearCacheBtn, false);
+        setButtonEnabled(generateBtn, false);
+      } else if (state === 'ready') {
+        cacheStatusText.textContent = 'Ready (GPU)';
+        cacheStatusDot.className = 'w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary';
+        downloadProgressFill.style.width = '100%';
+        downloadIcon.textContent = 'check_circle';
+        downloadLabel.textContent = 'Model Loaded in Memory';
+        setButtonEnabled(downloadBtn, false);
+        setButtonEnabled(clearCacheBtn, true);
+        setButtonEnabled(generateBtn, !isGenerating);
+      } else if (state === 'cached_unloaded') {
+        cacheStatusText.textContent = 'Cached on Disk';
+        cacheStatusDot.className = 'w-2 h-2 rounded-full bg-light-secondary dark:bg-dark-secondary';
+        downloadProgressFill.style.width = '0%';
+        downloadIcon.textContent = 'memory';
+        downloadLabel.textContent = `Load Model into Memory (${meta.vram})`;
+        setButtonEnabled(downloadBtn, true);
+        setButtonEnabled(clearCacheBtn, true);
+        setButtonEnabled(generateBtn, false);
+      } else {
+        cacheStatusText.textContent = 'Not Cached';
+        cacheStatusDot.className = 'w-2 h-2 rounded-full bg-light-outline dark:bg-dark-outline';
+        downloadProgressFill.style.width = '0%';
+        downloadIcon.textContent = 'download';
+        downloadLabel.textContent = `Download Model (${meta.sizeGB} GB)`;
+        setButtonEnabled(downloadBtn, true);
+        setButtonEnabled(clearCacheBtn, false);
+        setButtonEnabled(generateBtn, false);
+      }
+
+      const hasImage = Boolean(currentImageUrl);
+      download1xBtn.disabled = !hasImage;
+      download4xBtn.disabled = !hasImage;
+      for (const btn of [download1xBtn, download4xBtn]) {
+        btn.classList.toggle('opacity-50', !hasImage);
+        btn.classList.toggle('cursor-not-allowed', !hasImage);
+        btn.classList.toggle('cursor-pointer', hasImage);
+      }
+      download4xLabel.textContent = getCachedSet().has(UPSCALER_ID) ? 'Download 4x' : 'Download 4x (4.4 GB)';
+    }
+
+    async function loadDiffusersLibrary() {
+      if (diffusersModule) return diffusersModule;
+      for (const url of DIFFUSERS_SOURCES) {
+        try {
+          diffusersModule = await import(url);
+          console.log('Loaded diffusers.js from:', url);
+          return diffusersModule;
+        } catch (e) {
+          console.warn('Skipped diffusers.js source:', url, e?.message || e);
+        }
+      }
+      throw new Error('Could not load @huggingface/diffusers. Verify the import map endpoint.');
+    }
+
+    async function disposeActivePipeline() {
+      if (activePipeline?.dispose) {
+        try { await activePipeline.dispose(); } catch {}
+      }
+      activePipeline = null;
+      activeModelId = null;
+    }
+
+    async function loadPipelineWithFallback(loader, modelId, options) {
+      if (typeof loader.from_pretrained === 'function') {
+        return loader.from_pretrained(modelId, options);
+      }
+      return loader.fromPretrained(modelId, options);
+    }
+
+    async function handleDownloadOrLoad() {
+      const modelId = modelSelect.value;
+      const meta = MODELS[modelId];
+      if (!navigator.gpu) {
+        showStatus('WebGPU is not supported in this browser.');
+        return;
+      }
+
+      isDownloading = true;
+      syncUI();
+      showStatus(`Initializing ${meta.label}…`);
+
+      try {
+        if (navigator.storage?.persist) {
+          await navigator.storage.persist().catch(() => {});
+        }
+        await disposeActivePipeline();
+
+        const lib = await loadDiffusersLibrary();
+        const loader = lib.DiffusionPipeline || lib.AutoPipelineForText2Image || lib.pipeline;
+        if (!loader) throw new Error('diffusers.js loader export not found.');
+
+        if (typeof loader.checkAvailability === 'function') {
+          const support = await loader.checkAvailability(modelId);
+          if (support && support.ok === false) {
+            throw new Error(support.reason || 'Device cannot run this checkpoint.');
+          }
+        }
+
+        const pipeline = await loadPipelineWithFallback(loader, modelId, {
+          progressCallback: (info) => {
+            if (info?.progress != null) {
+              const pct = Math.min(100, Math.round(info.progress));
+              downloadProgressFill.style.width = `${pct}%`;
+              downloadLabel.textContent = `Downloading… ${pct}%`;
+              showStatus(`Fetching ${modelId}: ${pct}%`);
+            }
+          }
+        });
+
+        activePipeline = pipeline;
+        activeModelId = modelId;
+        markCached(modelId, true);
+        showStatus(`${meta.label} ready in GPU memory.`);
+      } catch (err) {
+        console.error('Model load failed:', err);
+        showStatus(`Load failed: ${err?.message || err}`);
+      } finally {
+        isDownloading = false;
+        await refreshQuota();
+      }
+    }
+
+    async function handleClearCache() {
+      const modelId = modelSelect.value;
+      if (activeModelId === modelId) {
+        await disposeActivePipeline();
+      }
+      markCached(modelId, false);
+      try {
+        const keys = await caches.keys();
+        for (const k of keys) {
+          const cache = await caches.open(k);
+          const reqs = await cache.keys();
+          for (const req of reqs) {
+            if (req.url.includes(modelId)) await cache.delete(req);
+          }
+        }
+      } catch {}
+      showStatus(`Cleared local cache for ${modelId}.`);
+      await refreshQuota();
+    }
+
+    async function extractImageBlob(output) {
+      const candidate = output?.images?.[0] || output?.image;
+      if (!candidate) return null;
+      if (candidate instanceof Blob) return candidate;
+      if (typeof candidate.toBlob === 'function') return candidate.toBlob();
+      if (typeof candidate.blob === 'function') return candidate.blob();
+      return null;
+    }
+
+    function loadDecodedImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          if (!img.naturalWidth || !img.naturalHeight) {
+            reject(new Error('Image has zero dimensions.'));
+            return;
+          }
+          resolve(img);
+        };
+        img.onerror = () => reject(new Error('Failed to decode image for upscaling.'));
+        img.src = src;
+      });
+    }
+
+    function imageToCanvas(img) {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      return canvas;
+    }
+
+    async function handleGenerate() {
+      if (!activePipeline || isGenerating) return;
+      isGenerating = true;
+      generateLabel.textContent = 'Generating…';
+      syncUI();
+      showStatus(`Generating ${activeW}×${activeH} (${stepsSlider.value} steps)…`);
+
+      try {
+        const seed = Number(seedInput.value) || 0;
+        const lib = await loadDiffusersLibrary();
+        const generator = lib.Generator ? new lib.Generator().manual_seed(seed) : undefined;
+        const result = await activePipeline({
+          prompt: promptInput.value.trim(),
+          width: activeW,
+          height: activeH,
+          numInferenceSteps: Number(stepsSlider.value),
+          ...(generator ? { generator } : { seed })
+        });
+
+        const blob = await extractImageBlob(result);
+        if (!blob) throw new Error('Pipeline did not return an image blob.');
+
+        const url = URL.createObjectURL(blob);
+        currentImageUrl = url;
+        previewImage.src = url;
+        previewImage.hidden = false;
+        previewEmpty.hidden = true;
+        showStatus(`Done • Seed ${seed} • ${activeW}×${activeH}`);
+
+        sessionHistory.unshift({ url, seed, ratio: activeRatio });
+        renderHistory();
+      } catch (err) {
+        console.error('Generation failed:', err);
+        showStatus(`Generation error: ${err?.message || err}`);
+      } finally {
+        isGenerating = false;
+        generateLabel.textContent = 'Generate Image';
+        syncUI();
+      }
+    }
+
+    function triggerDownload(url, filename) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+    }
+
+    download1xBtn.addEventListener('click', () => {
+      if (!currentImageUrl) return;
+      triggerDownload(currentImageUrl, `diffusers-${seedInput.value}-${activeRatio.replace(':', 'x')}.png`);
+    });
+
+    download4xBtn.addEventListener('click', () => {
+      if (!currentImageUrl) return;
+      if (!getCachedSet().has(UPSCALER_ID)) {
+        upscaleModal.hidden = false;
+      } else {
+        runModelUpscaleAndDownload();
+      }
+    });
+
+    upscaleCancelBtn.addEventListener('click', () => { upscaleModal.hidden = true; });
+    upscaleCanvasBtn.addEventListener('click', async () => {
+      upscaleModal.hidden = true;
+      await runCanvasUpscaleAndDownload(4);
+    });
+    upscaleConfirmBtn.addEventListener('click', async () => {
+      upscaleModal.hidden = true;
+      await runModelUpscaleAndDownload();
+    });
+
+    async function runCanvasUpscaleAndDownload(scale = 4) {
+      download4xLabel.textContent = `Scaling ${scale}x…`;
+      download4xBtn.disabled = true;
+      showStatus(`Upscaling ${scale}x via Canvas…`);
+      try {
+        const img = await loadDecodedImage(currentImageUrl);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth * scale;
+        canvas.height = img.naturalHeight * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('Canvas export failed.');
+        const url4x = URL.createObjectURL(blob);
+        triggerDownload(url4x, `diffusers-${seedInput.value}-${scale}x-canvas.png`);
+        showStatus(`${scale}x Canvas image downloaded (${canvas.width}×${canvas.height}).`);
+      } catch (err) {
+        console.error('Canvas upscale failed:', err);
+        showStatus(`Upscale failed: ${err?.message || err}`);
+      } finally {
+        syncUI();
+      }
+    }
+
+    async function runModelUpscaleAndDownload() {
+      download4xLabel.textContent = 'Upscaling 4x…';
+      download4xBtn.disabled = true;
+      showStatus(`Loading upscaler ${UPSCALER_ID} (4.4 GB)…`);
+      try {
+        const decodedImg = await loadDecodedImage(currentImageUrl);
+        const sourceCanvas = imageToCanvas(decodedImg);
+        const lib = await loadDiffusersLibrary();
+        if (!activeUpscaler) {
+          const loader = lib.KandinskyImageSRModularPipeline || lib.DiffusionPipeline || lib.pipeline;
+          activeUpscaler = await loadPipelineWithFallback(loader, UPSCALER_ID, {
+            progressCallback: (info) => {
+              if (info?.progress != null) {
+                const pct = Math.min(100, Math.round(info.progress));
+                showStatus(`Downloading upscaler: ${pct}%`);
+              }
+            }
+          });
+          markCached(UPSCALER_ID, true);
+        }
+
+        // Try array/canvas signatures first; preview builds vary in input shape
+        let upscaled = null;
+        const attempts = [
+          { image: sourceCanvas, prompt: promptInput.value.trim(), scale: 4 },
+          { images: [sourceCanvas], prompt: promptInput.value.trim(), scale: 4 },
+          { image: decodedImg, scale: 4 }
+        ];
+        let lastErr = null;
+        for (const payload of attempts) {
+          try {
+            upscaled = await activeUpscaler(payload);
+            if (upscaled) break;
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        if (!upscaled) throw lastErr || new Error('Upscaler returned empty output.');
+
+        const blob = await extractImageBlob(upscaled);
+        if (!blob) throw new Error('Upscaler did not return an image.');
+        const url4x = URL.createObjectURL(blob);
+        triggerDownload(url4x, `diffusers-${seedInput.value}-4x.png`);
+        showStatus('4x upscaled image downloaded.');
+      } catch (err) {
+        console.error('Upscale failed:', err);
+        showStatus(`Upscale failed: ${err?.message || err} (use Fast Canvas 4x in modal for instant export)`);
+      } finally {
+        syncUI();
+      }
+    }
+
+    function showStatus(msg) {
+      statusLog.hidden = false;
+      statusLog.textContent = msg;
+    }
+
+    function renderHistory() {
+      historyCount.textContent = `${sessionHistory.length} ${sessionHistory.length === 1 ? 'item' : 'items'}`;
+      historyStrip.innerHTML = '';
+      sessionHistory.forEach((item) => {
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = `Seed ${item.seed}`;
+        img.title = `Seed ${item.seed} • ${item.ratio}`;
+        img.className = 'w-12 h-12 object-cover rounded-sm border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer';
+        img.addEventListener('click', () => {
+          currentImageUrl = item.url;
+          previewImage.src = item.url;
+          previewImage.hidden = false;
+          previewEmpty.hidden = true;
+          syncUI();
+        });
+        historyStrip.appendChild(img);
+      });
+    }
+
+    modelSelect.addEventListener('change', () => {
+      const meta = MODELS[modelSelect.value];
+      stepsSlider.value = meta.defaultSteps;
+      stepsValue.textContent = meta.defaultSteps;
+      previewMeta.textContent = `${activeRatio} • ${stepsSlider.value} steps`;
+      syncUI();
+    });
+
+    downloadBtn.addEventListener('click', handleDownloadOrLoad);
+    clearCacheBtn.addEventListener('click', handleClearCache);
+    generateBtn.addEventListener('click', handleGenerate);
+
+    const prompts = [
+      'A cinematic portrait of an astronaut botanist in a neon greenhouse, 85mm lens, volumetric light, ultra-detailed',
+      'Minimalist Scandinavian ceramic studio bathed in soft morning window light, 50mm lens, warm linen tones',
+      'Misty pine valley at dawn viewed from a wooden observatory, soft diffused sunlight, analog film grain',
+      'Architectural atrium with travertine arches and indoor olive trees, natural afternoon shadows, 35mm lens'
+    ];
+    let promptIdx = 0;
+    document.getElementById('inspire-btn').addEventListener('click', () => {
+      promptIdx = (promptIdx + 1) % prompts.length;
+      promptInput.value = prompts[promptIdx];
+    });
+
+    const aspectBtns = document.querySelectorAll('.aspect-btn');
+    const aspectActiveLabel = document.getElementById('aspect-active-label');
+    aspectBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        aspectBtns.forEach((b) => {
+          b.setAttribute('aria-checked', 'false');
+          b.className = 'aspect-btn flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-none border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container cursor-pointer transition-colors duration-state-change';
+        });
+        btn.setAttribute('aria-checked', 'true');
+        btn.className = 'aspect-btn flex flex-col items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-none border border-light-primary dark:border-dark-primary bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container cursor-pointer transition-colors duration-state-change';
+        activeRatio = btn.getAttribute('data-ratio');
+        activeW = Number(btn.getAttribute('data-w'));
+        activeH = Number(btn.getAttribute('data-h'));
+        aspectActiveLabel.textContent = `${activeRatio} • ${btn.getAttribute('data-name')}`;
+        previewMeta.textContent = `${activeRatio} • ${stepsSlider.value} steps`;
+      });
+    });
+
+    document.getElementById('random-seed-btn').addEventListener('click', () => {
+      seedInput.value = Math.floor(Math.random() * 2147483647);
+    });
+    stepsSlider.addEventListener('input', () => {
+      stepsValue.textContent = stepsSlider.value;
+      previewMeta.textContent = `${activeRatio} • ${stepsSlider.value} steps`;
+    });
+
+    checkEnvironment();
+    refreshQuota();
+  </script>
+</body>
 </html>
