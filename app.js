@@ -249,22 +249,39 @@ function renderStorageStrip() {
   const model = getSelectedModel();
   const free = typeof state.freeSpaceGB === 'number' ? `${state.freeSpaceGB.toFixed(1)} GB` : 'Unknown';
   const storageLow = typeof state.freeSpaceGB === 'number' && state.freeSpaceGB < model.downloadSizeGB;
-  const warning = storageLow || model.heavy;
-  const warningText = storageLow
-    ? `Warning: Browser free quota (${free}) may be too low for this ${model.downloadSizeGB.toFixed(1)} GB model.`
-    : model.heavy
-      ? 'Warning: Heavyweight model. Expect high VRAM pressure.'
-      : '';
-
+  
   const downloadingText =
     state.modelState === 'downloading'
       ? `<br/>Downloading… ${(state.progress * 100).toFixed(0)}% • ${state.downloadedGB.toFixed(1)} / ${model.downloadSizeGB.toFixed(1)} GB`
       : '';
 
+  // Build all relevant warnings
+  const warnings = [];
+  
+  if (storageLow) {
+    warnings.push(`⚠️ Browser free quota (${free}) may be too low for this ${model.downloadSizeGB.toFixed(1)} GB model.`);
+  }
+  
+  if (model.heavy && !storageLow) {
+    warnings.push(`⚠️ Heavyweight model (${model.downloadSizeGB.toFixed(1)} GB). Expect high VRAM pressure.`);
+  }
+  
+  // For FLUX.3 Klein specifically, also mention quota even if not strictly storageLow
+  if (model.id === 'flux-3-klein' && free !== 'Unknown') {
+    const freeNum = parseFloat(free);
+    if (freeNum < 15) {
+      warnings.push(`⚠️ FLUX.3 Klein (13.1 GB) may exceed available quota. Consider freeing disk space first.`);
+    }
+  }
+
+  const warningHtml = warnings.length > 0 
+    ? warnings.map(w => `<div class="storage-warning">${w}</div>`).join('')
+    : '';
+
   el.storageStrip.innerHTML = `
     <div>Model Size: <strong>${model.downloadSizeGB.toFixed(1)} GB</strong> • Est. VRAM/RAM: <strong>${model.estimatedVram}</strong></div>
     <div>Free: <strong>${free}</strong></div>
-    ${warning ? `<div class="storage-warning">${warningText}</div>` : ''}
+    ${warningHtml}
     ${downloadingText}
   `;
 }
