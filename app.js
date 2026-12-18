@@ -586,8 +586,11 @@ async function createPipeline(modules, modelId, progress_callback) {
   const commonOptions = {
     device: 'webgpu',
     dtype: 'q8',
-    progress_callback,
   };
+
+  if (progress_callback && typeof progress_callback === 'function') {
+    commonOptions.progress_callback = progress_callback;
+  }
 
   if (typeof modules.DiffusionPipeline?.from_pretrained === 'function') {
     return modules.DiffusionPipeline.from_pretrained(modelId, commonOptions);
