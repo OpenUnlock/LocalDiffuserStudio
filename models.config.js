@@ -2,7 +2,7 @@ export const MODEL_REGISTRY = [
   {
     id: 'dreamlite',
     label: 'DreamLite (Fast / Default)',
-    modelId: 'stabilityai/stable-diffusion-xl-base-1.0',
+    modelId: 'carlofkl/DreamLite-mobile',
     downloadSizeGB: 3.6,
     estimatedVram: '~5–6 GB',
     defaultSteps: 4,
@@ -11,7 +11,7 @@ export const MODEL_REGISTRY = [
   {
     id: 'bonsai-image',
     label: 'Bonsai Image (Ultra-Light)',
-    modelId: 'black-forest-labs/FLUX.1-schnell',
+    modelId: 'prism-ml/bonsai-image-ternary-4B-mlx-2bit',
     downloadSizeGB: 3.9,
     estimatedVram: '~5–6 GB',
     defaultSteps: 4,
@@ -19,8 +19,8 @@ export const MODEL_REGISTRY = [
   },
   {
     id: 'qwen-image-2-1',
-    label: 'Qwen-Image 2.1 (All-Rounder)',
-    modelId: 'Qwen/Qwen-Image',
+    label: 'Qwen-Image 2.1 Turbo (GGUF)',
+    modelId: 'unsloth/Qwen-Image-2.1-Turbo-GGUF',
     downloadSizeGB: 9.3,
     estimatedVram: '~12–14 GB',
     defaultSteps: 8,
@@ -28,8 +28,8 @@ export const MODEL_REGISTRY = [
   },
   {
     id: 'flux-3-klein',
-    label: 'FLUX.3 Klein (Max Quality)',
-    modelId: 'black-forest-labs/FLUX.1-dev',
+    label: 'FLUX.3 Klein (GGUF)',
+    modelId: 'unsloth/flux-3-image-klein-GGUF',
     downloadSizeGB: 13.1,
     estimatedVram: '~16–18 GB',
     defaultSteps: 4,
@@ -39,8 +39,8 @@ export const MODEL_REGISTRY = [
 
 export const UPSCALER_MODEL = {
   id: 'kandinsky-imagesr-2',
-  label: 'Kandinsky ImageSR 2.0',
-  modelId: 'kandinsky-community/kandinsky-2-2-decoder',
+  label: 'Kandinsky ImageSR 2.0 (Upscaler)',
+  modelId: 'kandinskylab/Kandinsky-ImageSR-2.0-GGUF',
   downloadSizeGB: 4.4,
   estimatedVram: '~6–7 GB',
   defaultSteps: 1,

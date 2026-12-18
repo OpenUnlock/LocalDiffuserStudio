@@ -35,6 +35,7 @@ const el = {
   stepsRange: document.getElementById('stepsRange'),
   stepsInput: document.getElementById('stepsInput'),
   primaryActionButton: document.getElementById('primaryActionButton'),
+  generateImageButton: document.getElementById('generateImageButton'),
   previewState: document.getElementById('previewState'),
   generatingState: document.getElementById('generatingState'),
   generationText: document.getElementById('generationText'),
@@ -59,6 +60,16 @@ async function init() {
   renderModelOptions();
   renderRatioGrid();
   bindEvents();
+  
+  // Request persistent storage quota
+  if (navigator.storage?.persist) {
+    try {
+      await navigator.storage.persist();
+    } catch (error) {
+      console.warn('Storage persistence request failed:', error);
+    }
+  }
+  
   await updateStorageEstimate();
   await syncSelectedModelState();
   setPromptSample(INSPIRE_PROMPTS[0]);
@@ -141,6 +152,15 @@ function bindEvents() {
     }
   });
 
+  el.generateImageButton.addEventListener('click', async () => {
+    if (!state.webgpuAvailable || state.isGenerating) {
+      return;
+    }
+    if (state.modelState === 'ready') {
+      await generateImage();
+    }
+  });
+
   el.downloadButton.addEventListener('click', downloadCurrentResult);
   el.copySeedButton.addEventListener('click', copySeed);
   el.upscale2Button.addEventListener('click', () => upscaleResult(2));
@@ -162,6 +182,7 @@ function disableForNoWebGpu() {
     el.stepsRange,
     el.stepsInput,
     el.primaryActionButton,
+    el.generateImageButton,
   ]) {
     node.disabled = true;
   }
@@ -195,23 +216,30 @@ function setModelState(next, progress = 0, downloadedGB = 0) {
     el.statusPill.classList.add('status-not-cached');
     el.statusPill.textContent = 'Not Cached';
     el.primaryActionButton.textContent = `Download Model (${getSelectedModel().downloadSizeGB.toFixed(1)} GB)`;
-    const blockedByStorage = typeof state.freeSpaceGB === 'number' && state.freeSpaceGB < getSelectedModel().downloadSizeGB;
-    el.primaryActionButton.disabled = blockedByStorage || !state.webgpuAvailable;
+    el.primaryActionButton.disabled = !state.webgpuAvailable;
+    el.clearCacheButton.disabled = true;
+    el.generateImageButton.disabled = true;
   } else if (next === 'downloading') {
     el.statusPill.classList.add('status-downloading');
     el.statusPill.textContent = `Downloading… ${Math.round(progress * 100)}%`;
     el.primaryActionButton.disabled = true;
     el.primaryActionButton.textContent = `Downloading… ${Math.round(progress * 100)}%`;
+    el.clearCacheButton.disabled = true;
+    el.generateImageButton.disabled = true;
   } else if (next === 'cached_unloaded') {
     el.statusPill.classList.add('status-cached');
     el.statusPill.textContent = 'Cached on Disk';
     el.primaryActionButton.disabled = !state.webgpuAvailable;
     el.primaryActionButton.textContent = `Load into Memory (${getSelectedModel().estimatedVram})`;
+    el.clearCacheButton.disabled = false;
+    el.generateImageButton.disabled = true;
   } else if (next === 'ready') {
     el.statusPill.classList.add('status-ready');
     el.statusPill.textContent = '● Ready (GPU)';
-    el.primaryActionButton.disabled = !state.webgpuAvailable;
-    el.primaryActionButton.textContent = 'Generate Image';
+    el.primaryActionButton.disabled = true;
+    el.primaryActionButton.textContent = 'Model Loaded in Memory';
+    el.clearCacheButton.disabled = false;
+    el.generateImageButton.disabled = !state.webgpuAvailable;
   }
 
   renderStorageStrip();
@@ -223,7 +251,7 @@ function renderStorageStrip() {
   const storageLow = typeof state.freeSpaceGB === 'number' && state.freeSpaceGB < model.downloadSizeGB;
   const warning = storageLow || model.heavy;
   const warningText = storageLow
-    ? 'Warning: Browser free quota may be too low for this model.'
+    ? `Warning: Browser free quota (${free}) may be too low for this ${model.downloadSizeGB.toFixed(1)} GB model.`
     : model.heavy
       ? 'Warning: Heavyweight model. Expect high VRAM pressure.'
       : '';
@@ -259,7 +287,16 @@ async function updateStorageEstimate() {
 
 async function downloadSelectedModel() {
   const model = getSelectedModel();
-  await navigator.storage?.persist?.();
+  
+  // Request persistent storage
+  if (navigator.storage?.persist) {
+    try {
+      await navigator.storage.persist();
+    } catch (error) {
+      console.warn('Storage persistence request failed:', error);
+    }
+  }
+  
   setModelState('downloading', 0, 0);
 
   try {
@@ -270,8 +307,15 @@ async function downloadSelectedModel() {
     setModelState('cached_unloaded');
   } catch (error) {
     console.error(error);
+    
+    // Check if it's a quota exceeded error
+    if (error.name === 'QuotaExceededError' || error.message?.includes('QuotaExceededError')) {
+      alert(`Download failed: Browser storage quota exceeded. This model (${model.downloadSizeGB.toFixed(1)} GB) requires more space than currently available.`);
+    } else {
+      alert(`Model download failed: ${error.message}`);
+    }
+    
     setModelState((await isModelCached(model.id)) ? 'cached_unloaded' : 'not_downloaded');
-    alert(`Model download failed: ${error.message}`);
   } finally {
     await updateStorageEstimate();
   }
