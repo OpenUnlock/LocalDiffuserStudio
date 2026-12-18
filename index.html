@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Local Diffusers Studio</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="fileProtocolBanner" class="notice-banner hidden" role="status" aria-live="polite">
+      Open this app through <code>http://localhost</code> (for example: <code>npx serve</code> or
+      <code>python -m http.server</code>) or the GitHub Pages URL. Direct <code>file://</code> loading limits WebGPU
+      module imports and persistent caching.
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">✨</div>
+        <div>
+          <h1>Local Diffusers Studio</h1>
+          <p>POWERED BY DIFFUSERS.JS &amp; WEBGPU</p>
+        </div>
+      </div>
+      <div id="statusPill" class="status-pill status-not-cached">Not Cached</div>
+    </header>
+
+    <main class="layout">
+      <section class="panel controls-panel">
+        <div class="section-title">MODEL</div>
+        <div class="row model-row">
+          <select id="modelSelect" aria-label="Model selector"></select>
+          <button id="clearCacheButton" class="icon-button" type="button" title="Clear selected model cache">
+            🗑️
+          </button>
+        </div>
+
+        <div id="storageStrip" class="storage-strip"></div>
+
+        <label class="section-label" for="promptInput">Image Prompt</label>
+        <textarea
+          id="promptInput"
+          rows="5"
+          placeholder="Describe your scene in detail, including lighting, lens style, and mood."
+        ></textarea>
+        <button id="inspireButton" class="secondary-button" type="button">Inspire Me</button>
+
+        <div class="section-title">ASPECT RATIO</div>
+        <div id="ratioGrid" class="ratio-grid" role="radiogroup" aria-label="Aspect ratio"></div>
+
+        <div class="params-row">
+          <label>
+            Seed
+            <input id="seedInput" type="number" min="0" max="2147483647" value="1337" />
+          </label>
+          <label class="checkbox-label">
+            <input id="randomSeedCheckbox" type="checkbox" checked />
+            Random Seed
+          </label>
+        </div>
+
+        <div class="params-row steps-row">
+          <label for="stepsRange">Steps</label>
+          <input id="stepsRange" type="range" min="1" max="30" step="1" value="4" />
+          <input id="stepsInput" type="number" min="1" max="30" step="1" value="4" />
+        </div>
+
+        <button id="primaryActionButton" class="primary-button" type="button">Download Model</button>
+
+        <p class="pro-tip">Pro Tip: Add cinematic lighting, camera lens mm, and art medium for sharper compositions.</p>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="section-title">OUTPUT PREVIEW</div>
+        <div id="previewState" class="preview-empty">
+          <div class="empty-icon">🪄</div>
+          <h2>Your Canvas Awaits</h2>
+          <p>Choose a model, enter a prompt, and generate your image locally on your GPU.</p>
+        </div>
+
+        <div id="generatingState" class="hidden generating-state" aria-live="polite">
+          <div id="generationText">Preparing model…</div>
+          <div class="progress-track">
+            <div id="generationProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="resultState" class="hidden result-state">
+          <img id="resultImage" alt="Generated result" />
+          <div class="result-actions">
+            <button id="downloadButton" type="button" class="secondary-button">Download PNG</button>
+            <button id="copySeedButton" type="button" class="secondary-button">Copy Seed</button>
+            <button id="upscale2Button" type="button" class="secondary-button">Upscale 2×</button>
+            <button id="upscale4Button" type="button" class="secondary-button">Upscale 4×</button>
+          </div>
+        </div>
+
+        <div class="history-wrap">
+          <div class="history-title">SESSION HISTORY</div>
+          <div id="historyStrip" class="history-strip"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="webgpuNotice" class="webgpu-notice hidden" role="alert"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
